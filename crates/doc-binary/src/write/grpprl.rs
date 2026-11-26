@@ -465,7 +465,7 @@ pub(crate) fn papx(p: &ParaProps, ctx: &dyn ParaCtx) -> Grpprl {
             Align::Left => 0,
             Align::Center => 1,
             Align::Right => 2,
-            Align::Justify => 3,
+            Align::Justify | Align::ThaiDistribute => 3,
             Align::Distribute => 4,
         };
         g.u8(P_JC80, jc);

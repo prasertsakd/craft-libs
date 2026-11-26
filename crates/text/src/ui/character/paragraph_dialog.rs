@@ -52,6 +52,7 @@ craft_ui::words! {
         justify: "paragraphDialog.justify" = "Justify";
         justify_low: "paragraphDialog.justifyLow" = "Justify low";
         distributed: "paragraphDialog.distributed" = "Distributed";
+        thai_distributed: "paragraphDialog.thaiDistributed" = "Thai Distributed";
         indentation: "paragraphDialog.indentation" = "Indentation";
         before_text: "paragraphDialog.beforeText" = "Before text";
         after_text: "paragraphDialog.afterText" = "After text";
@@ -104,7 +105,7 @@ craft_ui::words! {
     }
 }
 
-/// PowerPoint's alignments (Word has the first four).
+/// Alignments available in the paragraph dialog.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
 pub enum ParagraphAlign {
@@ -121,6 +122,8 @@ pub enum ParagraphAlign {
     JustifyLow,
     /// Distributed.
     Distributed,
+    /// Thai Distributed.
+    ThaiDistributed,
 }
 
 /// The first line against the others.
@@ -756,12 +759,14 @@ impl ParagraphDialog {
             (ParagraphAlign::Justify, &words.justify),
             (ParagraphAlign::JustifyLow, &words.justify_low),
             (ParagraphAlign::Distributed, &words.distributed),
+            (ParagraphAlign::ThaiDistributed, &words.thai_distributed),
         ];
         let entries: Vec<Entry<ParagraphAlign>> = every
             .into_iter()
-            .filter(|(value, _)| {
-                let word_only = matches!(value, ParagraphAlign::JustifyLow | ParagraphAlign::Distributed);
-                !self.word || !word_only || self.format.align == Some(*value)
+            .filter(|(value, _)| match value {
+                ParagraphAlign::JustifyLow => !self.word || self.format.align == Some(*value),
+                ParagraphAlign::ThaiDistributed => self.word,
+                _ => true,
             })
             .map(|(value, text)| Entry::new(value, text.clone()))
             .collect();
